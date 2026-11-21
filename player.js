@@ -135,8 +135,11 @@ class TwitchPlayer extends Player {
 
   getCurrentTimestamp() {
     var currentTime = this._player.getCurrentTime()
-    // After some paused seeks, Twitch keeps reporting the pre-seek time until playback starts.
-    if (this._lastSeek != null && currentTime === this._lastSeek.currentTime) currentTime = this._lastSeek.position
+    if (this._lastSeek != null) {
+      // After some paused seeks, Twitch keeps reporting the pre-seek time until playback starts.
+      // It also sometimes reports the time as 0.01.
+      if (currentTime === this._lastSeek.currentTime || currentTime == 0.01) currentTime = this._lastSeek.position
+    }
     var durationMillis = Math.floor(currentTime * 1000)
     return this._startTime + this.offset + durationMillis
   }
